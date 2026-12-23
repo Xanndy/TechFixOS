@@ -3,7 +3,7 @@
   "version": "1.5.0",
   "description": "TechFix OS - Aplicativo de Gestão para Assistência Técnica de Celulares",
   "scripts": {
-    "build": "rm -rf www && mkdir -p www && cp index.html app.js manifest.json www/ && cp -R icons www/"
+    "build": "rm -rf www && mkdir -p www && cp index.html app.js manifest.json www/ && cp node_modules/@capacitor/core/dist/capacitor.js www/ && cp -R icons www/"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",

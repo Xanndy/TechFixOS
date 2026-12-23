@@ -1553,6 +1553,21 @@ function closeModal() {
   document.getElementById('modal-backdrop').classList.add('hidden');
 }
 
+let receiptPrintPlugin;
+
+function printReceipt() {
+  const capacitor = window.Capacitor;
+  if (capacitor && capacitor.isNativePlatform() && capacitor.registerPlugin) {
+    receiptPrintPlugin ||= capacitor.registerPlugin('ReceiptPrint');
+    receiptPrintPlugin.print().catch(error => {
+      console.error('Não foi possível imprimir o comprovante:', error);
+      showToast('Não foi possível abrir a impressão.');
+    });
+    return;
+  }
+  window.print();
+}
+
 function openNewOSModal(preselectedClientId = '') {
   openOSFormModal(null, preselectedClientId);
 }
@@ -1954,7 +1969,7 @@ function openReceiptModal(osId) {
           <button type="button" onclick="openClientSignatureModal('${os.id}')" title="Assinatura do Cliente (S Pen)" aria-label="Assinatura do Cliente" class="p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30">
             <i data-lucide="pen-tool" class="w-4 h-4"></i>
           </button>
-          <button type="button" onclick="window.print()" title="Imprimir" aria-label="Imprimir" class="p-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white">
+          <button type="button" onclick="printReceipt()" title="Imprimir" aria-label="Imprimir" class="p-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white">
             <i data-lucide="printer" class="w-4 h-4"></i>
           </button>
           <button type="button" onclick="closeModal()" title="Fechar" aria-label="Fechar" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400">
