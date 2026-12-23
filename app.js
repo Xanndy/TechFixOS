@@ -102,7 +102,7 @@ function applyShopBranding() {
   document.title = `${shopName} — Gestão de Assistência Técnica`;
 }
 
-function exportBackupJson() {
+async function exportBackupJson() {
   const payload = {
     app: 'TechFix OS',
     version: 1,
@@ -116,20 +116,39 @@ function exportBackupJson() {
   };
 
   const jsonStr = JSON.stringify(payload, null, 2);
+  const dateStr = new Date().toISOString().split('T')[0];
+  const fileName = `techfix-backup-${dateStr}.json`;
+
+  if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+    try {
+      backupExportPlugin ||= window.Capacitor.registerPlugin('BackupExport');
+      const result = await backupExportPlugin.saveBackup({ fileName, content: jsonStr });
+      if (result.saved) {
+        showToast('Backup salvo com sucesso!');
+      } else {
+        showToast('Salvamento do backup cancelado.');
+      }
+    } catch (error) {
+      console.error('Não foi possível salvar o backup:', error);
+      showToast('Não foi possível salvar o backup.');
+    }
+    return;
+  }
+
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const dateStr = new Date().toISOString().split('T')[0];
-
   const a = document.createElement('a');
   a.href = url;
-  a.download = `techfix-backup-${dateStr}.json`;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   showToast('Backup exportado com sucesso!');
 }
+
+let backupExportPlugin;
 
 function triggerBackupImport() {
   const input = document.getElementById('backup-file-input');
