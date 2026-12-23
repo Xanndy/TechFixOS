@@ -1,0 +1,8 @@
+{
+  "appId": "com.techfix.os",
+  "appName": "TechFix OS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
